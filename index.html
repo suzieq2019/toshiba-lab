@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ToshibaLab</title>
+    <style>
+        body {
+            background: #171d2b;
+            color: #f6f4ef;
+            font: 22px Arial, sans-serif;
+            margin: 4%;
+        }
+
+        h1 {
+            margin: 0;
+            color: #b8d5bd
+        }
+
+        p {
+            margin: 12px 0
+        }
+
+        button {
+            background: #30394c;
+            color: white;
+            border: 3px solid transparent;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 5px;
+            font-size: 20px;
+            cursor: pointer
+        }
+
+        button:focus {
+            border-color: white;
+            background: #526b60;
+            outline: none
+        }
+
+        #info,
+        #status,
+        #keys {
+            background: #242c3c;
+            padding: 12px;
+            margin: 12px 0;
+            word-wrap: break-word
+        }
+
+        video {
+            width: 55%;
+            max-height: 300px;
+            background: black
+        }
+
+        small {
+            font-size: 16px
+        }
+    </style>
+</head>
+
+<body>
+    <h1>ToshibaLab / 01</h1>
+    <p>Browser compatibility laboratory</p>
+    <div id="info">Checking JavaScript...</div>
+    <div><button id="mp4">MP4 test</button><button id="hls">HLS test</button><button id="drm">DRM probe</button><button
+            id="stop">Stop video</button></div>
+    <div id="status">Choose a test.</div><video id="video" controls preload="none" playsinline></video>
+    <div id="keys">Remote: press a button</div><small id="agent"></small>
+    <script>
+        (function () { var v = document.getElementById('video'), s = document.getElementById('status'), buttons = document.getElementsByTagName('button'); function show(t) { s.textContent = t; } function yes(x) { return x ? 'Yes' : 'No'; } var storage; try { localStorage.setItem('toshibalab', 'ok'); storage = localStorage.getItem('toshibalab') === 'ok'; } catch (e) { storage = false; } document.getElementById('info').textContent = 'JavaScript: Yes | Storage: ' + yes(storage) + ' | MediaSource: ' + yes(window.MediaSource || window.WebKitMediaSource) + ' | Native HLS: ' + (v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL') || 'Not advertised') + ' | EME API: ' + yes(navigator.requestMediaKeySystemAccess) + ' | Secure context: ' + yes(window.isSecureContext); document.getElementById('agent').textContent = navigator.userAgent; function play(url) { v.pause(); v.src = url; v.load(); show('Loading ' + url); try { var p = v.play(); if (p && p.catch) p.catch(function (e) { show('Play request: ' + e.message); }); } catch (e) { show(e.message); } } document.getElementById('mp4').onclick = function () { play('https://www.w3schools.com/html/mov_bbb.mp4'); }; document.getElementById('hls').onclick = function () { play('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'); }; document.getElementById('stop').onclick = function () { v.pause(); v.removeAttribute('src'); v.load(); show('Stopped'); }; v.onplaying = function () { show('PLAYING: ' + v.videoWidth + ' x ' + v.videoHeight); }; v.onerror = function () { show('Video error: ' + (v.error ? v.error.code : 'unknown') + ' (2 network, 3 decode, 4 unsupported source)'); }; document.getElementById('drm').onclick = function () { if (!navigator.requestMediaKeySystemAccess) { show('Modern EME API unavailable here. HTTP or legacy TV APIs may affect this.'); return; } var systems = ['com.widevine.alpha', 'com.microsoft.playready', 'com.apple.fps']; var results = []; show('Checking DRM...'); function next(i) { if (i === systems.length) { show(results.join(' | ')); return; } try { navigator.requestMediaKeySystemAccess(systems[i], [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }] }]).then(function () { results.push(systems[i] + ': accepted'); next(i + 1); }, function () { results.push(systems[i] + ': rejected'); next(i + 1); }); } catch (e) { results.push(systems[i] + ': error'); next(i + 1); } } next(0); }; document.addEventListener('keydown', function (e) { var k = e.keyCode, i; document.getElementById('keys').textContent = 'Remote: ' + (e.key || 'unknown') + ' | keyCode: ' + k; for (i = 0; i < buttons.length; i++) { if (document.activeElement === buttons[i]) break; } if (k === 37 || k === 39) { e.preventDefault(); buttons[(i + (k === 37 ? -1 : 1) + buttons.length) % buttons.length].focus(); } else if (k === 13 && i < buttons.length) { e.preventDefault(); buttons[i].click(); } }, false); buttons[0].focus(); })();</script>
+</body>
+
+</html>
