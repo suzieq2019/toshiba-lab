@@ -1,75 +1,326 @@
+
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ToshibaLab</title>
-    <style>
-        body {
-            background: #171d2b;
-            color: #f6f4ef;
-            font: 22px Arial, sans-serif;
-            margin: 4%;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Cinema</title>
 
-        h1 {
-            margin: 0;
-            color: #b8d5bd
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        p {
-            margin: 12px 0
-        }
+body {
+    margin: 0;
+    padding: 4vh 5vw;
+    background: #10131c;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
 
-        button {
-            background: #30394c;
-            color: white;
-            border: 3px solid transparent;
-            border-radius: 8px;
-            padding: 14px;
-            margin: 5px;
-            font-size: 20px;
-            cursor: pointer
-        }
+header {
+    margin-bottom: 3vh;
+}
 
-        button:focus {
-            border-color: white;
-            background: #526b60;
-            outline: none
-        }
+.logo {
+    font-size: 4vh;
+    font-weight: bold;
+}
 
-        #info,
-        #status,
-        #keys {
-            background: #242c3c;
-            padding: 12px;
-            margin: 12px 0;
-            word-wrap: break-word
-        }
+.hero {
+    background: #222838;
+    border-radius: 16px;
+    padding: 3vh 3vw;
+    margin-bottom: 3vh;
+}
 
-        video {
-            width: 55%;
-            max-height: 300px;
-            background: black
-        }
+.eyebrow {
+    color: #aab4c7;
+    font-size: 1.8vh;
+    letter-spacing: 2px;
+}
 
-        small {
-            font-size: 16px
-        }
-    </style>
+h1 {
+    font-size: 5vh;
+    margin: 1.5vh 0;
+}
+
+.hero p {
+    color: #aab4c7;
+    font-size: 2.6vh;
+    margin: 0;
+}
+
+.apps {
+    font-size: 0;
+}
+
+.tile {
+    display: inline-block;
+    vertical-align: top;
+    width: 31.3%;
+    height: 18vh;
+    margin: 0 1% 2vh 1%;
+    border: 4px solid transparent;
+    border-radius: 14px;
+    font-family: Arial, sans-serif;
+    font-size: 4vh;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    outline: none;
+}
+
+.tile.selected,
+.tile:focus {
+    border-color: white;
+    box-shadow: 0 0 18px rgba(255,255,255,0.3);
+}
+
+.prime {
+    background: #143d58;
+}
+
+.youtube {
+    background: #a91f30;
+}
+
+.stremio {
+    background: #5841ac;
+}
+
+.plex {
+    background: #262626;
+    color: #e5ac42;
+}
+
+.spotify {
+    background: #153c29;
+    color: #1ed760;
+}
+
+.rte {
+    background: #26364b;
+}
+
+footer {
+    margin-top: 1vh;
+    color: #aab4c7;
+    font-size: 2vh;
+}
+
+.lab {
+    float: right;
+    color: #aab4c7;
+    background: transparent;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 2vh;
+    outline: none;
+}
+
+.lab.selected,
+.lab:focus {
+    border-color: white;
+    color: white;
+}
+
+#status {
+    margin-top: 1vh;
+    color: #aab4c7;
+    font-size: 1.8vh;
+}
+</style>
 </head>
 
 <body>
-    <h1>ToshibaLab / 01</h1>
-    <p>Browser compatibility laboratory</p>
-    <div id="info">Checking JavaScript...</div>
-    <div><button id="mp4">MP4 test</button><button id="hls">HLS test</button><button id="drm">DRM probe</button><button
-            id="stop">Stop video</button></div>
-    <div id="status">Choose a test.</div><video id="video" controls preload="none" playsinline></video>
-    <div id="keys">Remote: press a button</div><small id="agent"></small>
-    <script>
-        (function () { var v = document.getElementById('video'), s = document.getElementById('status'), buttons = document.getElementsByTagName('button'); function show(t) { s.textContent = t; } function yes(x) { return x ? 'Yes' : 'No'; } var storage; try { localStorage.setItem('toshibalab', 'ok'); storage = localStorage.getItem('toshibalab') === 'ok'; } catch (e) { storage = false; } document.getElementById('info').textContent = 'JavaScript: Yes | Storage: ' + yes(storage) + ' | MediaSource: ' + yes(window.MediaSource || window.WebKitMediaSource) + ' | Native HLS: ' + (v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL') || 'Not advertised') + ' | EME API: ' + yes(navigator.requestMediaKeySystemAccess) + ' | Secure context: ' + yes(window.isSecureContext); document.getElementById('agent').textContent = navigator.userAgent; function play(url) { v.pause(); v.src = url; v.load(); show('Loading ' + url); try { var p = v.play(); if (p && p.catch) p.catch(function (e) { show('Play request: ' + e.message); }); } catch (e) { show(e.message); } } document.getElementById('mp4').onclick = function () { play('https://www.w3schools.com/html/mov_bbb.mp4'); }; document.getElementById('hls').onclick = function () { play('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'); }; document.getElementById('stop').onclick = function () { v.pause(); v.removeAttribute('src'); v.load(); show('Stopped'); }; v.onplaying = function () { show('PLAYING: ' + v.videoWidth + ' x ' + v.videoHeight); }; v.onerror = function () { show('Video error: ' + (v.error ? v.error.code : 'unknown') + ' (2 network, 3 decode, 4 unsupported source)'); }; document.getElementById('drm').onclick = function () { if (!navigator.requestMediaKeySystemAccess) { show('Modern EME API unavailable here. HTTP or legacy TV APIs may affect this.'); return; } var systems = ['com.widevine.alpha', 'com.microsoft.playready', 'com.apple.fps']; var results = []; show('Checking DRM...'); function next(i) { if (i === systems.length) { show(results.join(' | ')); return; } try { navigator.requestMediaKeySystemAccess(systems[i], [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }] }]).then(function () { results.push(systems[i] + ': accepted'); next(i + 1); }, function () { results.push(systems[i] + ': rejected'); next(i + 1); }); } catch (e) { results.push(systems[i] + ': error'); next(i + 1); } } next(0); }; document.addEventListener('keydown', function (e) { var k = e.keyCode, i; document.getElementById('keys').textContent = 'Remote: ' + (e.key || 'unknown') + ' | keyCode: ' + k; for (i = 0; i < buttons.length; i++) { if (document.activeElement === buttons[i]) break; } if (k === 37 || k === 39) { e.preventDefault(); buttons[(i + (k === 37 ? -1 : 1) + buttons.length) % buttons.length].focus(); } else if (k === 13 && i < buttons.length) { e.preventDefault(); buttons[i].click(); } }, false); buttons[0].focus(); })();</script>
-</body>
 
+<header>
+    <div class="logo">Home Cinema</div>
+</header>
+
+<section class="hero">
+    <div class="eyebrow">
+        YOUR ENTERTAINMENT. YOUR RULES.
+    </div>
+
+    <h1>What are we watching?</h1>
+    <p>Less scrolling. More watching.</p>
+</section>
+
+<main class="apps">
+
+    <button class="tile prime"
+        data-url="https://www.primevideo.com/">
+        prime video
+    </button>
+
+    <button class="tile youtube"
+        data-url="https://www.youtube.com/tv">
+        YouTube
+    </button>
+
+    <button class="tile stremio"
+        data-url="https://web.stremio.com/">
+        stremio
+    </button>
+
+    <button class="tile plex"
+        data-url="https://app.plex.tv/">
+        plex
+    </button>
+
+    <button class="tile spotify"
+        data-url="https://open.spotify.com/">
+        Spotify
+    </button>
+
+    <button class="tile rte"
+        data-url="https://www.rte.ie/player/">
+        RTÉ Player
+    </button>
+
+</main>
+
+<footer>
+    Home Cinema &bull; v0.2
+
+    <button class="lab"
+        data-url="diagnostics.html">
+        ToshibaLab
+    </button>
+</footer>
+
+<div id="status">
+    Use the arrow buttons to navigate. Press OK to open.
+</div>
+
+<script>
+(function () {
+
+    var items = document.querySelectorAll(
+        ".tile, .lab"
+    );
+
+    var selected = 0;
+    var status = document.getElementById("status");
+
+    try {
+        var saved = parseInt(
+            localStorage.getItem("selectedApp"), 10
+        );
+
+        if (saved >= 0 && saved < items.length) {
+            selected = saved;
+        }
+    } catch (error) {}
+
+    function selectItem(index) {
+
+        if (index < 0 || index >= items.length) {
+            return;
+        }
+
+        selected = index;
+
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove("selected");
+        }
+
+        items[selected].classList.add("selected");
+        items[selected].focus();
+
+        status.textContent =
+            "Selected: " +
+            items[selected].textContent.trim();
+
+        try {
+            localStorage.setItem(
+                "selectedApp", selected
+            );
+        } catch (error) {}
+    }
+
+    function launchApp() {
+
+        var url = items[selected].getAttribute(
+            "data-url"
+        );
+
+        status.textContent = "Opening application...";
+
+        window.location.href = url;
+    }
+
+    document.addEventListener("keydown", function (e) {
+
+        var key = e.keyCode;
+        var next = selected;
+
+        switch (key) {
+
+            case 37:
+                if (selected < 6 && selected % 3 > 0) {
+                    next = selected - 1;
+                }
+                break;
+
+            case 39:
+                if (selected < 6 && selected % 3 < 2) {
+                    next = selected + 1;
+                }
+                break;
+
+            case 38:
+                if (selected === 6) {
+                    next = 5;
+                } else if (selected >= 3) {
+                    next = selected - 3;
+                }
+                break;
+
+            case 40:
+                if (selected < 3) {
+                    next = selected + 3;
+                } else {
+                    next = 6;
+                }
+                break;
+
+            case 13:
+                e.preventDefault();
+                launchApp();
+                return;
+
+            default:
+                return;
+        }
+
+        e.preventDefault();
+        selectItem(next);
+    });
+
+    for (var i = 0; i < items.length; i++) {
+
+        (function (index) {
+
+            items[index].addEventListener(
+                "click", function () {
+                    selectItem(index);
+                    launchApp();
+                }
+            );
+
+        })(i);
+    }
+
+    selectItem(selected);
+
+})();
+</script>
+
+</body>
 </html>
