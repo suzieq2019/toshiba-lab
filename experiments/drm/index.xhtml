@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>still. DRM Lab</title>
+
+<style type="text/css">
+body {
+  margin: 0;
+  color: white;
+  font-family: sans-serif;
+}
+video {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  top: 0;
+  left: 0;
+}
+#panel {
+  position: absolute;
+  top: 20px;
+  left: 30px;
+  width: 1100px;
+  background: #171d2b;
+  padding: 20px;
+  z-index: 10;
+}
+</style>
+
+<script type="text/javascript"
+src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.0/dist/shaka-player.compiled.js">
+</script>
+
+<script type="text/javascript">
+//<![CDATA[
+function log(message) {
+  document.getElementById("status").textContent = message;
+}
+
+async function init() {
+  var video = document.getElementById("player");
+
+  try {
+    var app = document.getElementById("appManager")
+      .getOwnerApplication(document);
+
+    app.show();
+
+    var keys = app.privateData.keyset;
+    keys.setValue(keys.NAVIGATION | keys.VCR);
+  } catch(e) {
+    log("HbbTV API: " + e.message);
+  }
+
+  document.getElementById("environment").textContent =
+    "Secure context: " + window.isSecureContext +
+    " | MSE: " + !!window.MediaSource +
+    " | EME: " + !!navigator.requestMediaKeySystemAccess;
+
+  document.addEventListener("keydown", function(e) {
+    if (e.keyCode === 19) video.pause();
+    if (e.keyCode === 415 || e.keyCode === 13) {
+      video.play().catch(function(e) {
+        log(e.message);
+      });
+    }
+  });
+
+  setInterval(function() {
+    document.getElementById("time").textContent =
+      "Playback: " + video.currentTime.toFixed(1);
+  }, 1000);
+
+  try {
+    shaka.polyfill.installAll();
+
+    if (!shaka.Player.isBrowserSupported()) {
+      log("Shaka reports unsupported browser");
+      return;
+    }
+
+    var player = new shaka.Player();
+    await player.attach(video);
+
+    player.addEventListener("error", function(e) {
+      log("Shaka error: " + e.detail.code);
+    });
+
+    player.configure({
+      drm: {
+        servers: {
+          "com.widevine.alpha":
+          "https://cwip-shaka-proxy.appspot.com/no_auth"
+        }
+      }
+    });
+
+    log("Loading Widevine protected stream...");
+
+    await player.load(
+      "https://storage.googleapis.com/shaka-demo-assets/sintel-widevine/dash.mpd"
+    );
+
+    log("Protected stream loaded. Press Play.");
+
+    await video.play();
+
+    log("Widevine playback started");
+
+  } catch(e) {
+    log("Error: " + (e.code || e.message || e));
+  }
+}
+//]]>
+</script>
+</head>
+
+<body onload="init()">
+
+<object id="appManager"
+type="application/oipfApplicationManager"
+style="position:absolute;width:0;height:0;">
+</object>
+
+<video id="player"></video>
+
+<div id="panel">
+  <h1>still. / DRM lab</h1>
+  <p>Experiment 07 - Widevine</p>
+  <p id="environment">Checking environment...</p>
+  <p id="status">Initialising...</p>
+  <p id="time">Playback: 0</p>
+</div>
+
+</body>
+</html>
