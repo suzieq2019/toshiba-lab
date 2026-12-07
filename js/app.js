@@ -1,5 +1,5 @@
 
-var APP_VERSION = "0.3.0";
+var APP_VERSION = "0.5.1";
 
 var scenes = ["forest", "rain", "ember", "midnight"];
 var sceneIndex = 0;
@@ -93,20 +93,31 @@ function updateClock() {
         months[now.getMonth()];
 }
 
-function setScene(scene) {
+function setScene(scene, restoring) {
+    document.body.classList.remove("custom-atmosphere");
+
     document.body.setAttribute("data-scene", scene);
+
     sceneIndex = scenes.indexOf(scene);
+
     savePreference("still-scene", scene);
+    if (!restoring) savePreference("still-atmosphere", "");
+
+    if (typeof activeAtmosphere !== "undefined") {
+        activeAtmosphere = null;
+    }
 }
 
 function changeAtmosphere() {
-    sceneIndex = (sceneIndex + 1) % scenes.length;
-    setScene(scenes[sceneIndex]);
+    openAtmospheres();
 }
 
 function openTile(action) {
     if (action.indexOf("scene:") === 0) {
-        setScene(action.split(":")[1]);
+        var scene = action.split(":")[1];
+        var mood = {rain:"somewhere-else", forest:"nostalgia", ember:"december", midnight:"after-dark"};
+        if (mood[scene]) { selectAtmosphere(mood[scene]); enterCanvas(); }
+        else setScene(scene);
         return;
     }
 
@@ -195,7 +206,7 @@ function initialiseApp() {
         });
     }
 
-    setScene(getPreference("still-scene", "forest"));
+    setScene(getPreference("still-scene", "forest"), true);
     setMode(getPreference("still-mode", "watch"));
 
     document.querySelector(".mode.active").focus();

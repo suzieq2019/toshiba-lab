@@ -1,15 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>still. | Make yourself at home</title>
-    <link rel="stylesheet" href="css/styles.css?v=3">
+    <link rel="stylesheet" href="css/styles.css?v=51">
+    <link rel="stylesheet" href="css/atmospheres.css?v=51">
 </head>
 
 <body data-scene="forest">
+    <div id="scene-background" aria-hidden="true">
+        <video id="scene-video" loop muted playsinline preload="none">
+        </video>
+    </div>
 
+    <audio id="scene-audio" loop preload="none"></audio>
     <main class="dashboard">
 
         <header class="top-bar">
@@ -66,15 +72,53 @@
                 <button id="diagnostics">
                     Diagnostics
                 </button>
+                <button id="canvas">
+                    Living Canvas
+                </button>
             </div>
 
-            <span id="version">v0.3.0</span>
+            <span id="version">v0.5.1</span>
         </footer>
 
     </main>
+    <section id="atmosphere-panel" hidden>
+        <div class="panel-header">
+            <p class="eyebrow">MAKE IT YOURS</p>
+            <h2>What's your atmosphere?</h2>
+            <p>A different feeling for every kind of day.</p>
+        </div>
 
-    <script src="js/app.js?v=3"></script>
-    <script src="js/navigation.js?v=3"></script>
+        <div id="atmosphere-grid"></div>
+
+        <button id="close-atmospheres">
+            Back to home
+        </button>
+    </section>
+
+    <section id="canvas-controls" hidden>
+        <div class="canvas-row">
+            <button id="toggle-motion">Motion on</button>
+            <button id="toggle-sound">Sound: Silent</button>
+            <button id="canvas-settings">Settings</button>
+            <button id="exit-canvas">Return home</button>
+        </div>
+        <div class="canvas-row" id="advanced-controls" hidden>
+            <button id="display-fit">Display: Fill</button>
+            <button id="volume-down">Volume -</button>
+            <button id="volume-up">Volume +</button>
+            <button id="hide-controls">Hide controls</button>
+        </div>
+    </section>
+
+    <div id="canvas-hint" role="status" hidden>
+        Press OK or move the mouse to show controls · Esc to return home
+    </div>
+
+    <script src="js/atmospheres.js?v=51"></script>
+    <script src="js/app.js?v=51"></script>
+    <script src="js/canvas.js?v=51"></script>
+    <script src="js/navigation.js?v=51"></script>
 
 </body>
+
 </html>

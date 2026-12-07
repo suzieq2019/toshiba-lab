@@ -1,5 +1,24 @@
 
 function getRows() {
+    if (atmosphereOpen) {
+        var cards = document.querySelectorAll(
+            ".atmosphere-card"
+        );
+
+        var rows = [];
+        for (var i = 0; i < cards.length; i += 3) {
+            rows.push(Array.prototype.slice.call(cards, i, i + 3));
+        }
+        rows.push(document.querySelectorAll("#close-atmospheres"));
+        return rows;
+    }
+
+    if (canvasActive) {
+        var rows = [document.querySelectorAll("#canvas-controls .canvas-row:first-child button:not([disabled])")];
+        if (!document.getElementById("advanced-controls").hidden) rows.push(document.querySelectorAll("#advanced-controls button:not([disabled])"));
+        return rows;
+    }
+
     return [
         document.querySelectorAll(".mode"),
         document.querySelectorAll(".tile"),
@@ -25,7 +44,7 @@ function navigate(direction) {
     }
 
     if (!found) {
-        rows[0][0].focus();
+        if (rows[0] && rows[0][0]) rows[0][0].focus();
         return;
     }
 
@@ -75,6 +94,30 @@ function navigate(direction) {
 document.addEventListener("keydown", function (event) {
     var key = event.keyCode;
 
+    if (key === 27 && atmosphereOpen) {
+    event.preventDefault();
+    closeAtmospheres();
+    return;
+}
+
+if (canvasActive) {
+    if (key === 27) {
+        event.preventDefault();
+        exitCanvas();
+        return;
+    }
+
+    if (document.getElementById("canvas-controls").hidden) {
+        if (key === 13 || (key >= 37 && key <= 40)) {
+            event.preventDefault();
+            showCanvasControls();
+            return;
+        }
+    }
+
+    resetControlsTimer();
+}
+
     var directions = {
         37: "left",
         38: "up",
@@ -91,7 +134,7 @@ document.addEventListener("keydown", function (event) {
     if (key === 13) {
         var active = document.activeElement;
 
-        if (active && active.tagName === "BUTTON") {
+        if (active && active.tagName === "BUTTON" && !active.disabled) {
             event.preventDefault();
 
             if (!event.repeat) {
