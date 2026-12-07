@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>still. | Make yourself at home</title>
+    <link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+
+<body data-scene="forest">
+
+    <main class="dashboard">
+
+        <header class="top-bar">
+            <div class="brand">still<span>.</span></div>
+
+            <div class="clock-area">
+                <div id="clock">00:00</div>
+                <div id="date"></div>
+            </div>
+        </header>
+
+        <section class="hero">
+            <p class="eyebrow">YOUR SPACE. YOUR PACE.</p>
+
+            <h1 id="greeting">Make yourself at home.</h1>
+
+            <p id="subtitle">
+                A little less noise. A little more you.
+            </p>
+
+            <nav class="modes" aria-label="Experience modes">
+                <button class="mode active" data-mode="watch">
+                    Watch
+                </button>
+
+                <button class="mode" data-mode="focus">
+                    Focus
+                </button>
+
+                <button class="mode" data-mode="unwind">
+                    Unwind
+                </button>
+            </nav>
+        </section>
+
+        <section class="dock">
+            <div class="section-heading">
+                <h2 id="dock-title">Your favourites</h2>
+            </div>
+
+            <div id="tiles" class="tiles"></div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-actions">
+                <button id="atmosphere">
+                    Change atmosphere
+                </button>
+
+                <button id="refresh">
+                    Refresh app
+                </button>
+
+                <button id="diagnostics">
+                    Diagnostics
+                </button>
+            </div>
+
+            <span id="version">v0.3.0</span>
+        </footer>
+
+    </main>
+
+    <script src="js/app.js?v=3"></script>
+    <script src="js/navigation.js?v=3"></script>
+
+</body>
+</html>
