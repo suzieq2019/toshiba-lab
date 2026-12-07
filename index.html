@@ -2,325 +2,79 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home Cinema</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 4vh 5vw;
-    background: #10131c;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
-}
-
-header {
-    margin-bottom: 3vh;
-}
-
-.logo {
-    font-size: 4vh;
-    font-weight: bold;
-}
-
-.hero {
-    background: #222838;
-    border-radius: 16px;
-    padding: 3vh 3vw;
-    margin-bottom: 3vh;
-}
-
-.eyebrow {
-    color: #aab4c7;
-    font-size: 1.8vh;
-    letter-spacing: 2px;
-}
-
-h1 {
-    font-size: 5vh;
-    margin: 1.5vh 0;
-}
-
-.hero p {
-    color: #aab4c7;
-    font-size: 2.6vh;
-    margin: 0;
-}
-
-.apps {
-    font-size: 0;
-}
-
-.tile {
-    display: inline-block;
-    vertical-align: top;
-    width: 31.3%;
-    height: 18vh;
-    margin: 0 1% 2vh 1%;
-    border: 4px solid transparent;
-    border-radius: 14px;
-    font-family: Arial, sans-serif;
-    font-size: 4vh;
-    font-weight: bold;
-    color: white;
-    cursor: pointer;
-    outline: none;
-}
-
-.tile.selected,
-.tile:focus {
-    border-color: white;
-    box-shadow: 0 0 18px rgba(255,255,255,0.3);
-}
-
-.prime {
-    background: #143d58;
-}
-
-.youtube {
-    background: #a91f30;
-}
-
-.stremio {
-    background: #5841ac;
-}
-
-.plex {
-    background: #262626;
-    color: #e5ac42;
-}
-
-.spotify {
-    background: #153c29;
-    color: #1ed760;
-}
-
-.rte {
-    background: #26364b;
-}
-
-footer {
-    margin-top: 1vh;
-    color: #aab4c7;
-    font-size: 2vh;
-}
-
-.lab {
-    float: right;
-    color: #aab4c7;
-    background: transparent;
-    border: 3px solid transparent;
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 2vh;
-    outline: none;
-}
-
-.lab.selected,
-.lab:focus {
-    border-color: white;
-    color: white;
-}
-
-#status {
-    margin-top: 1vh;
-    color: #aab4c7;
-    font-size: 1.8vh;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>still. | Make yourself at home</title>
+    <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 
-<body>
+<body data-scene="forest">
 
-<header>
-    <div class="logo">Home Cinema</div>
-</header>
+    <main class="dashboard">
 
-<section class="hero">
-    <div class="eyebrow">
-        YOUR ENTERTAINMENT. YOUR RULES.
-    </div>
+        <header class="top-bar">
+            <div class="brand">still<span>.</span></div>
 
-    <h1>What are we watching?</h1>
-    <p>Less scrolling. More watching.</p>
-</section>
+            <div class="clock-area">
+                <div id="clock">00:00</div>
+                <div id="date"></div>
+            </div>
+        </header>
 
-<main class="apps">
+        <section class="hero">
+            <p class="eyebrow">YOUR SPACE. YOUR PACE.</p>
 
-    <button class="tile prime"
-        data-url="https://www.primevideo.com/">
-        prime video
-    </button>
+            <h1 id="greeting">Make yourself at home.</h1>
 
-    <button class="tile youtube"
-        data-url="https://www.youtube.com/tv">
-        YouTube
-    </button>
+            <p id="subtitle">
+                A little less noise. A little more you.
+            </p>
 
-    <button class="tile stremio"
-        data-url="https://web.stremio.com/">
-        stremio
-    </button>
+            <nav class="modes" aria-label="Experience modes">
+                <button class="mode active" data-mode="watch">
+                    Watch
+                </button>
 
-    <button class="tile plex"
-        data-url="https://app.plex.tv/">
-        plex
-    </button>
+                <button class="mode" data-mode="focus">
+                    Focus
+                </button>
 
-    <button class="tile spotify"
-        data-url="https://open.spotify.com/">
-        Spotify
-    </button>
+                <button class="mode" data-mode="unwind">
+                    Unwind
+                </button>
+            </nav>
+        </section>
 
-    <button class="tile rte"
-        data-url="https://www.rte.ie/player/">
-        RTÉ Player
-    </button>
+        <section class="dock">
+            <div class="section-heading">
+                <h2 id="dock-title">Your favourites</h2>
+            </div>
 
-</main>
+            <div id="tiles" class="tiles"></div>
+        </section>
 
-<footer>
-    Home Cinema &bull; v0.2
+        <footer class="footer">
+            <div class="footer-actions">
+                <button id="atmosphere">
+                    Change atmosphere
+                </button>
 
-    <button class="lab"
-        data-url="diagnostics.html">
-        ToshibaLab
-    </button>
-</footer>
+                <button id="refresh">
+                    Refresh app
+                </button>
 
-<div id="status">
-    Use the arrow buttons to navigate. Press OK to open.
-</div>
+                <button id="diagnostics">
+                    Diagnostics
+                </button>
+            </div>
 
-<script>
-(function () {
+            <span id="version">v0.3.0</span>
+        </footer>
 
-    var items = document.querySelectorAll(
-        ".tile, .lab"
-    );
+    </main>
 
-    var selected = 0;
-    var status = document.getElementById("status");
-
-    try {
-        var saved = parseInt(
-            localStorage.getItem("selectedApp"), 10
-        );
-
-        if (saved >= 0 && saved < items.length) {
-            selected = saved;
-        }
-    } catch (error) {}
-
-    function selectItem(index) {
-
-        if (index < 0 || index >= items.length) {
-            return;
-        }
-
-        selected = index;
-
-        for (var i = 0; i < items.length; i++) {
-            items[i].classList.remove("selected");
-        }
-
-        items[selected].classList.add("selected");
-        items[selected].focus();
-
-        status.textContent =
-            "Selected: " +
-            items[selected].textContent.trim();
-
-        try {
-            localStorage.setItem(
-                "selectedApp", selected
-            );
-        } catch (error) {}
-    }
-
-    function launchApp() {
-
-        var url = items[selected].getAttribute(
-            "data-url"
-        );
-
-        status.textContent = "Opening application...";
-
-        window.location.href = url;
-    }
-
-    document.addEventListener("keydown", function (e) {
-
-        var key = e.keyCode;
-        var next = selected;
-
-        switch (key) {
-
-            case 37:
-                if (selected < 6 && selected % 3 > 0) {
-                    next = selected - 1;
-                }
-                break;
-
-            case 39:
-                if (selected < 6 && selected % 3 < 2) {
-                    next = selected + 1;
-                }
-                break;
-
-            case 38:
-                if (selected === 6) {
-                    next = 5;
-                } else if (selected >= 3) {
-                    next = selected - 3;
-                }
-                break;
-
-            case 40:
-                if (selected < 3) {
-                    next = selected + 3;
-                } else {
-                    next = 6;
-                }
-                break;
-
-            case 13:
-                e.preventDefault();
-                launchApp();
-                return;
-
-            default:
-                return;
-        }
-
-        e.preventDefault();
-        selectItem(next);
-    });
-
-    for (var i = 0; i < items.length; i++) {
-
-        (function (index) {
-
-            items[index].addEventListener(
-                "click", function () {
-                    selectItem(index);
-                    launchApp();
-                }
-            );
-
-        })(i);
-    }
-
-    selectItem(selected);
-
-})();
-</script>
+    <script src="js/app.js?v=3"></script>
+    <script src="js/navigation.js?v=3"></script>
 
 </body>
 </html>
