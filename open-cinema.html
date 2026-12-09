@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>still. / Open Cinema 1.4</title>
+  <title>still. / Open Cinema 1.5</title>
   <style>
     :root { color-scheme: dark; }
     [hidden] { display: none !important; }
@@ -30,7 +30,7 @@
 <body>
 <main>
   <section id="home" aria-labelledby="heading">
-    <h1 id="heading">still. / Open Cinema 1.4</h1>
+    <h1 id="heading">still. / Open Cinema 1.5</h1>
     <p>Free films from the Blender open movie projects. Use the arrows to choose and OK to play.</p>
     <div id="films" class="films" aria-label="Films"></div>
   </section>
@@ -48,12 +48,9 @@
 <script>
 (function () {
   'use strict';
-  var base = 'https://storage.googleapis.com/gtv-videos-bucket/sample/';
+  var base = './';
   var films = [
-    { title: 'Big Buck Bunny', type: 'Animation', file: 'BigBuckBunny.mp4', credit: 'Blender Foundation / Peach' },
-    { title: 'Elephants Dream', type: 'Animation', file: 'ElephantsDream.mp4', credit: 'Blender Foundation / Orange', license: '2.5' },
-    { title: 'Sintel', type: 'Fantasy animation', file: 'Sintel.mp4', credit: 'Blender Foundation / Durian' },
-    { title: 'Tears of Steel', type: 'Science fiction', file: 'TearsOfSteel.mp4', credit: 'Blender Foundation / Mango' }
+    { title: 'Playback test', type: 'Local MP4 test clip', file: 'cinema-test.mp4', credit: 'Generated diagnostic video' }
   ];
   function element(id) { return document.getElementById(id); }
   var home = element('home');
@@ -108,7 +105,7 @@
     var film = films[index];
     selected = index;
     element('title').textContent = film.title;
-    element('credit').textContent = film.credit + ' · Creative Commons Attribution ' + (film.license || '3.0');
+    element('credit').textContent = film.credit;
     home.hidden = true;
     player.hidden = false;
     status.textContent = 'Loading film';
