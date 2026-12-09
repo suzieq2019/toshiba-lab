@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>still. / Open Cinema 1.4</title>
+  <style>
+    :root { color-scheme: dark; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #171d2b; color: #f6f4ef; font: 22px Arial, sans-serif; }
+    main { max-width: 62rem; margin: auto; padding: 4vh 5vw; }
+    h1 { font: 2em Georgia, serif; margin: 0 0 .36em; }
+    p { margin: 0 0 .8em; color: #d3d8cf; }
+    .films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85em; }
+    button { font: inherit; color: inherit; border: 2px solid #68768a; border-radius: .45em;
+             background: #273346; text-align: left; padding: .7em .9em; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #d1dfcc; outline-offset: 3px; }
+    .film { min-height: 4.5em; }
+    .film strong, .film small { display: block; }
+    .film small { margin-top: .35em; color: #d3d8cf; }
+    #player h1 { font-size: 1.4em; }
+    video { display: block; width: 100%; height: 58vh; margin-bottom: .6em;
+            background: #090b10; object-fit: contain; }
+    .controls { display: flex; gap: .6em; margin-bottom: .45em; }
+    #status { min-height: 1.2em; margin-bottom: .25em; font-size: .85em; }
+    #credit { font-size: .75em; }
+    @media (max-width: 38rem) { body { font-size: 18px; } main { padding: 5vh 5vw; } }
+  </style>
+</head>
+<body>
+<main>
+  <section id="home" aria-labelledby="heading">
+    <h1 id="heading">still. / Open Cinema 1.4</h1>
+    <p>Free films from the Blender open movie projects. Use the arrows to choose and OK to play.</p>
+    <div id="films" class="films" aria-label="Films"></div>
+  </section>
+  <section id="player" aria-labelledby="title" hidden>
+    <h1 id="title"></h1>
+    <video id="video" playsinline preload="none" aria-label="Film"></video>
+    <div class="controls" aria-label="Playback controls">
+      <button id="toggle" type="button">Pause</button>
+      <button id="back" type="button">Back to films</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="credit"></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var base = 'https://storage.googleapis.com/gtv-videos-bucket/sample/';
+  var films = [
+    { title: 'Big Buck Bunny', type: 'Animation', file: 'BigBuckBunny.mp4', credit: 'Blender Foundation / Peach' },
+    { title: 'Elephants Dream', type: 'Animation', file: 'ElephantsDream.mp4', credit: 'Blender Foundation / Orange', license: '2.5' },
+    { title: 'Sintel', type: 'Fantasy animation', file: 'Sintel.mp4', credit: 'Blender Foundation / Durian' },
+    { title: 'Tears of Steel', type: 'Science fiction', file: 'TearsOfSteel.mp4', credit: 'Blender Foundation / Mango' }
+  ];
+  function element(id) { return document.getElementById(id); }
+  var home = element('home');
+  var player = element('player');
+  var video = element('video');
+  var toggle = element('toggle');
+  var back = element('back');
+  var status = element('status');
+  var cards = films.map(makeCard);
+  var selected = null;
+
+  function makeCard(film, index) {
+    var button = document.createElement('button');
+    var heading = document.createElement('strong');
+    var type = document.createElement('small');
+    button.type = 'button';
+    button.className = 'film';
+    heading.textContent = film.title;
+    type.textContent = film.type;
+    button.appendChild(heading);
+    button.appendChild(type);
+    button.addEventListener('click', function () { openFilm(index); });
+    element('films').appendChild(button);
+    return button;
+  }
+
+  function showMediaError() {
+    status.textContent = video.error
+      ? 'The film could not play. Media error ' + video.error.code + '.'
+      : 'The film could not play.';
+    toggle.disabled = true;
+    back.focus();
+  }
+
+  function play() {
+    var currentSource = video.src;
+    var started = video.play();
+    if (started && started.catch) {
+      started.catch(function (error) {
+        if (selected === null || video.src !== currentSource || error.name === 'AbortError') return;
+        if (error.name === 'NotAllowedError') {
+          status.textContent = 'Playback needs OK on Play.';
+          toggle.textContent = 'Play';
+        } else {
+          showMediaError();
+        }
+      });
+    }
+  }
+
+  function openFilm(index) {
+    var film = films[index];
+    selected = index;
+    element('title').textContent = film.title;
+    element('credit').textContent = film.credit + ' · Creative Commons Attribution ' + (film.license || '3.0');
+    home.hidden = true;
+    player.hidden = false;
+    status.textContent = 'Loading film';
+    toggle.disabled = false;
+    toggle.textContent = 'Pause';
+    video.src = base + film.file;
+    toggle.focus();
+    play();
+  }
+
+  function returnToFilms() {
+    if (selected === null) return;
+    var card = cards[selected];
+    selected = null;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    player.hidden = true;
+    home.hidden = false;
+    card.focus();
+  }
+
+  toggle.addEventListener('click', function () {
+    if (video.paused) play();
+    else video.pause();
+  });
+  back.addEventListener('click', returnToFilms);
+  video.addEventListener('playing', function () {
+    if (selected === null) return;
+    toggle.textContent = 'Pause';
+    status.textContent = '';
+  });
+  video.addEventListener('pause', function () {
+    if (selected === null || toggle.disabled || video.error || !video.paused) return;
+    toggle.textContent = 'Play';
+    status.textContent = video.ended ? 'Film ended' : 'Paused';
+  });
+  video.addEventListener('waiting', function () {
+    if (selected !== null && !toggle.disabled && !video.error) status.textContent = 'Buffering';
+  });
+  video.addEventListener('error', function () {
+    if (selected === null || !video.error) return;
+    showMediaError();
+  });
+
+  var legacyKeys = { 8: 'Back', 13: 'Enter', 19: 'MediaPause', 27: 'Back',
+                     37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown',
+                     415: 'MediaPlay', 461: 'Back' };
+  document.addEventListener('keydown', function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var key = legacyKeys[event.keyCode] || event.key;
+    var active = document.activeElement;
+    if (key === 'Enter' && active.tagName === 'BUTTON') {
+      event.preventDefault();
+      if (!event.repeat) active.click();
+      return;
+    }
+    if (selected !== null) {
+      if (key === 'Back' || key === 'Escape' || key === 'BrowserBack' || key === 'GoBack') {
+        event.preventDefault();
+        returnToFilms();
+      } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'ArrowRight' || key === 'ArrowDown') {
+        event.preventDefault();
+        var previous = key === 'ArrowLeft' || key === 'ArrowUp';
+        (previous && !toggle.disabled ? toggle : back).focus();
+      } else if (key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaPlayPause') {
+        event.preventDefault();
+        if (event.repeat || toggle.disabled) return;
+        if (key === 'MediaPlay') play();
+        else if (key === 'MediaPause') video.pause();
+        else toggle.click();
+      }
+      return;
+    }
+    var offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[key];
+    if (!offset) return;
+    event.preventDefault();
+    var index = cards.indexOf(active);
+    if (index < 0) {
+      cards[0].focus();
+      return;
+    }
+    var next = index + offset;
+    var rowCrossing = Math.abs(offset) === 1 && Math.floor(index / 2) !== Math.floor(next / 2);
+    if (!rowCrossing && next >= 0 && next < cards.length) cards[next].focus();
+  });
+  cards[0].focus();
+})();
+</script>
+</body>
+</html>
